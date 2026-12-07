@@ -1,0 +1,43 @@
+# Build แอป iOS บนเครื่อง macOS ของ GitHub (ไม่ต้องมี Mac)
+# ผลลัพธ์: HunterHealth-unsigned.ipa (ยังไม่เซ็น) → ลงเครื่องด้วย Sideloadly บน Windows + Apple ID
+name: iOS build (unsigned IPA)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Dart checks
+        run: |
+          flutter pub get
+          flutter analyze
+
+      # release เท่านั้น — iOS ไม่ยอมให้รันแอป debug โดยไม่มี debugger ต่ออยู่
+      # flutter build จะสร้าง Podfile และรัน pod install (FMDB, MJExtension, ZipZap) ให้เอง
+      - name: Build iOS (no codesign)
+        run: flutter build ios --release --no-codesign --no-tree-shake-icons
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry HunterHealth-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HunterHealth-ipa
+          path: HunterHealth-unsigned.ipa
+          retention-days: 7
