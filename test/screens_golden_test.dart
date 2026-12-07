@@ -147,7 +147,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     }
 
-    const names = ['01-health', '02-monitor', '03-quest', '04-coach'];
+    const names = ['01-health', '02-events', '03-quest', '04-coach'];
     for (var i = 0; i < names.length; i++) {
       container.read(tabProvider.notifier).go(i);
       await settle();

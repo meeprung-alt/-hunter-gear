@@ -17,7 +17,16 @@ import 'health_common.dart';
 /// จอที่ 2: Health Monitor — ค่าจากสายรัดแต่ละตัว
 /// SpO₂ / Stress (และค่าเสริมอื่น) แสดงเฉพาะเมื่อสายรัดส่งค่ามาจริง
 class HealthMonitorScreen extends ConsumerWidget {
-  const HealthMonitorScreen({super.key});
+  const HealthMonitorScreen({super.key, this.pushed = false});
+
+  /// เปิดซ้อนเป็นหน้า (มีปุ่มย้อนกลับ) — แท็บล่างช่องนี้เป็น "งานวิ่ง" แล้ว
+  final bool pushed;
+
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => const Scaffold(body: GradientBackground(child: HealthMonitorScreen(pushed: true))),
+    ),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,6 +54,12 @@ class HealthMonitorScreen extends ConsumerWidget {
           ScreenHeader(
             title: 'Health Monitor',
             subtitle: subtitle,
+            leading: pushed
+                ? IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.chevron_left_rounded, size: 28),
+                  )
+                : null,
             onSubtitleTap: conn.isConnected ? null : () => DeviceScreen.open(context),
           ),
           const SizedBox(height: 4),

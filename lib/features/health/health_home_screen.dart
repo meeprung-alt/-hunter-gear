@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'health_monitor_screen.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/health_repository.dart';
@@ -190,7 +191,7 @@ class _HealthHomeScreenState extends ConsumerState<HealthHomeScreen> {
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
                     HapticFeedback.selectionClick();
-                    ref.read(tabProvider.notifier).go(TabNotifier.monitor);
+                    HealthMonitorScreen.open(context);
                   },
                   child: ParticleOrb(
                     size: 290,

@@ -352,7 +352,7 @@ final chatProvider = NotifierProvider<ChatNotifier, List<ChatMessage>>(ChatNotif
 // ------------------------------------------------------------------ navigation
 
 class TabNotifier extends Notifier<int> {
-  static const health = 0, monitor = 1, quest = 2, coach = 3, settings = 4;
+  static const health = 0, events = 1, quest = 2, coach = 3, settings = 4;
 
   @override
   int build() => health;
@@ -525,7 +525,7 @@ class LiveVitalsNotifier extends Notifier<LiveVitals> {
   bool get _wanted {
     final tab = ref.read(tabProvider);
     final connected = ref.read(deviceServiceProvider).current.isConnected || ref.read(useMockProvider);
-    return _foreground && _pauses == 0 && connected && (tab == TabNotifier.health || tab == TabNotifier.monitor);
+    return _foreground && _pauses == 0 && connected && tab == TabNotifier.health /* หน้า Monitor เปิดซ้อนจากแท็บ Health */;
   }
 
   void _evaluate() {

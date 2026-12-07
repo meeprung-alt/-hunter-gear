@@ -24,6 +24,7 @@ class RouteMap extends StatefulWidget {
     this.controls,
     this.onExpand,
     this.light,
+    this.marks = const [],
   });
 
   final List<RoutePt> route;
@@ -45,6 +46,9 @@ class RouteMap extends StatefulWidget {
 
   /// true = แผนที่สีปกติ (อ่านชื่อถนนง่ายกว่า) · false = โทนมืด · null = ตามพื้นที่ (เนื้อหาขาว = สีปกติ)
   final bool? light;
+
+  /// จุดเช็คอิน (lat, lon, ป้าย) เช่น CP1–CP3 ของงานวิ่ง
+  final List<(double, double, String)> marks;
 
   /// ภาพแผนที่ OSM ละเอียดสุดที่ระดับ 19 (เห็นชื่อซอย/ถนนเล็ก) — ซูมเกินได้อีก 1 ระดับแบบขยายภาพ
   static const nativeMaxZoom = 19;
@@ -221,6 +225,21 @@ class _RouteMapState extends State<RouteMap> {
                     width: 28,
                     height: 28,
                     child: const Icon(Icons.sports_score_rounded, color: HH.gold, size: 26),
+                  ),
+                for (final (lat, lon, label) in widget.marks)
+                  Marker(
+                    point: LatLng(lat, lon),
+                    width: 40,
+                    height: 24,
+                    child: Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: HH.gold,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFF0B0C0E), width: 2),
+                      ),
+                      child: Text(label, style: kanit(11, color: const Color(0xFF3A2A00), weight: FontWeight.w800)),
+                    ),
                   ),
                 if (ghost != null)
                   Marker(

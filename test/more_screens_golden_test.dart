@@ -1,4 +1,5 @@
 // ภาพหน้าอื่น ๆ (ธีมหัวมืด ตัวขาว): flutter test test/more_screens_golden_test.dart --update-goldens
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -8,10 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hunter_gear/core/theme/app_theme.dart';
 import 'package:hunter_gear/core/widgets/widgets.dart';
+import 'package:hunter_gear/data/event/event_models.dart';
 import 'package:hunter_gear/data/models/health_models.dart';
 import 'package:hunter_gear/data/route/route_models.dart';
 import 'package:hunter_gear/data/workout/workout_models.dart';
 import 'package:hunter_gear/data/workout/workout_store.dart';
+import 'package:hunter_gear/features/event/event_result_screen.dart';
+import 'package:hunter_gear/features/event/events_screen.dart';
 import 'package:hunter_gear/features/league/league_screen.dart';
 import 'package:hunter_gear/features/record/record_controller.dart';
 import 'package:hunter_gear/features/record/record_screen.dart';
@@ -34,8 +38,35 @@ void main() {
     }
   });
 
-  testWidgets('render league, routes, record, history', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+  testWidgets('render league, routes, record, history, events', (tester) async {
+    final result = EventResult(
+      eventId: 'lumpini-5k',
+      workoutId: 'w1',
+      finishedAt: DateTime(2026, 12, 4, 6, 40),
+      timeS: 1661,
+      distanceM: 4950,
+      splits: const [338, 331, 329, 335, 328],
+      division: Division.rookie,
+      verified: true,
+      checks: const [
+        VerifyCheck('วิ่งครบเส้นทาง', true, 'ผ่านทุกช่วงของเส้นทางงาน'),
+        VerifyCheck('หัวใจจากสายรัด', true, 'มีค่าหัวใจตลอดการวิ่ง · เฉลี่ย 148'),
+        VerifyCheck('สัญญาณ GPS', true, 'จุดที่ใช้ได้ 97%'),
+        VerifyCheck('ความเร็วสมจริง', true, 'กิโลที่เร็วสุด 5:28 /กม.'),
+      ],
+      pb: true,
+      prevBestS: 1720,
+      quizCorrect: 2,
+      quizTotal: 3,
+      avgHr: 148,
+    );
+    SharedPreferences.setMockInitialValues({
+      'event_results': jsonEncode([result.toJson()]),
+      'event_entries': jsonEncode([
+        EventEntry(eventId: 'series2570-chiangmai', division: Division.open, at: DateTime(2026, 12, 5), distanceM: 10000, packagePrice: 690)
+            .toJson(),
+      ]),
+    });
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     for (final ch in [
       'hunter/veepoo/events',
@@ -129,6 +160,10 @@ void main() {
     await shot(const RecordScreen(), '12-record');
     await shot(const WorkoutHistoryScreen(), '13-history');
     await shot(const WorkoutDetailScreen(id: 'w1'), '14-workout');
+    await shot(const EventsScreen(), '15-events');
+    await shot(const EventDetailScreen(id: 'series2570-phuket'), '16-event-series');
+    await shot(const EventDetailScreen(id: 'lumpini-5k'), '17-event-city');
+    await shot(EventResultScreen(r: result), '18-event-result');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });

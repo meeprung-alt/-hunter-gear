@@ -2,6 +2,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'health_monitor_screen.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/metric_status.dart';
 import '../../data/models/health_models.dart';
@@ -76,7 +77,7 @@ class LiveStrip extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => ref.read(tabProvider.notifier).go(TabNotifier.monitor),
+          onTap: () => HealthMonitorScreen.open(context),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
             child: Row(

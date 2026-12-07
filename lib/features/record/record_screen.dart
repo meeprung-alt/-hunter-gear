@@ -12,6 +12,9 @@ import '../../data/route/route_models.dart';
 import '../../data/workout/workout_logic.dart';
 import '../../data/workout/workout_models.dart';
 import '../../providers.dart';
+import '../event/event_controller.dart';
+import '../event/event_live.dart';
+import '../event/event_result_screen.dart';
 import '../game/game_widgets.dart';
 import '../route/route_map.dart';
 import '../route/routes_screen.dart';
@@ -108,6 +111,7 @@ class _Setup extends ConsumerWidget {
           leading: IconButton(
             onPressed: () {
               n.cancelSetup();
+              ref.read(eventRunProvider.notifier).clear();
               Navigator.of(context).maybePop();
             },
             icon: const Icon(Icons.chevron_left_rounded, size: 28),
@@ -128,6 +132,7 @@ class _Setup extends ConsumerWidget {
             ],
           ),
         ),
+        const EventSetupBanner(),
         if (s.route != null) _RouteSetupCard(r: s.route!, onClear: n.clearRoute) else ...[
         const SectionTitle('เลือกกีฬา'),
         // ขนาดช่องคงที่ — จอแท็บเล็ตแนวนอนจะไม่ขยายช่องจนดันเนื้อหาอื่นตกจอ
@@ -504,6 +509,7 @@ class _Live extends ConsumerWidget {
               const SizedBox(height: 10),
               _ZoneBar(seconds: s.zoneSeconds, current: s.zone),
               const SizedBox(height: 12),
+              const EventLiveCard(),
               if (s.route != null) _RouteLiveCard(s: s) else _MissionCard(s: s),
               const SizedBox(height: 12),
               if (s.sport.usesGps) ...[_LiveMap(s: s), const SizedBox(height: 12)],
@@ -853,7 +859,15 @@ class _ReviewState extends ConsumerState<_Review> {
     final route = st.route;
     String? routeNote;
     var title = stars == 3 ? 'ภารกิจสำเร็จ!' : (stars > 0 ? 'จบภารกิจ!' : 'สั้นไปนิด');
-    if (route != null) {
+    final ev = ref.read(eventRunProvider);
+    if (ev != null) {
+      final e = ev.event;
+      final reached = e.hasRoute ? d.routeDone : (d.distanceM ?? 0) >= e.distanceM * 0.98;
+      title = reached ? 'เข้าเส้นชัย!' : 'ยังไม่ครบระยะงาน';
+      routeNote = reached
+          ? 'กดบันทึกเพื่อส่งผลงาน ${e.title}'
+          : 'วิ่งได้ ${fmtKm(e.hasRoute ? st.routeProgressM : d.distanceM)} จาก ${e.km} กม. — บันทึกเป็นกิจกรรมทั่วไป';
+    } else if (route != null) {
       final g = route.ghost;
       final t = st.routeTimeS;
       if (!d.routeDone) {
@@ -908,7 +922,10 @@ class _ReviewState extends ConsumerState<_Review> {
         ],
       ),
     );
-    if (ok == true) await ref.read(recordProvider.notifier).discard();
+    if (ok == true) {
+      ref.read(eventRunProvider.notifier).clear();
+      await ref.read(recordProvider.notifier).discard();
+    }
   }
 
   @override
@@ -949,6 +966,10 @@ class _ReviewState extends ConsumerState<_Review> {
               : () async {
                   setState(() => _saving = true);
                   final nav = Navigator.of(context);
+                  final messenger = ScaffoldMessenger.of(context);
+                  // เก็บข้อมูลงานวิ่งไว้ก่อน (บันทึกเสร็จ สถานะการบันทึกจะถูกล้าง)
+                  final ev = ref.read(eventRunProvider);
+                  final routeTimeS = ref.read(recordProvider).routeTimeS;
                   final w = await ref
                       .read(recordProvider.notifier)
                       .save(title: _title.text.trim(), notes: _notes.text.trim(), rpe: _rpe);
@@ -958,6 +979,22 @@ class _ReviewState extends ConsumerState<_Review> {
                         .read(progressProvider.notifier)
                         .award('workout-${w.id}', xp: xp, coins: coins);
                     celebrate(a, reason: 'บันทึก${w.sport.label}แล้ว');
+                    ref.read(eventRunProvider.notifier).clear();
+                    if (ev != null) {
+                      final r = await submitEventResult(ref, ev, w, routeDone: w.routeDone, routeTimeS: routeTimeS);
+                      if (r != null) {
+                        celebrate(await awardEvent(ref, r), reason: 'เข้าเส้นชัย ${ev.event.title}');
+                        await nav.pushReplacement(
+                          MaterialPageRoute<void>(
+                            builder: (_) => Scaffold(body: GradientBackground(child: EventResultScreen(r: r))),
+                          ),
+                        );
+                        return;
+                      }
+                      messenger.showSnackBar(
+                        SnackBar(content: Text('ยังไม่ครบระยะ ${ev.event.title} — บันทึกเป็นกิจกรรมทั่วไป')),
+                      );
+                    }
                     await nav.pushReplacement(
                       MaterialPageRoute<void>(
                         builder: (_) => Scaffold(body: GradientBackground(child: WorkoutDetailScreen(id: w.id))),

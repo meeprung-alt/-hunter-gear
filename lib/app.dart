@@ -8,7 +8,7 @@ import 'core/widgets/phone_frame.dart';
 import 'core/widgets/widgets.dart';
 import 'features/ai_coach/ai_coach_screen.dart';
 import 'features/health/health_home_screen.dart';
-import 'features/health/health_monitor_screen.dart';
+import 'features/event/events_screen.dart';
 import 'features/health/health_quest_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/settings/settings_screen.dart';
@@ -72,7 +72,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
   static const _pages = [
     HealthHomeScreen(),
-    HealthMonitorScreen(),
+    EventsScreen(),
     HealthQuestScreen(),
     AiCoachScreen(),
     SettingsScreen(),
@@ -105,9 +105,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             label: 'Health',
           ),
           NavigationDestination(
-            icon: Icon(Icons.monitor_heart_outlined),
-            selectedIcon: Icon(Icons.monitor_heart_rounded),
-            label: 'Monitor',
+            icon: Icon(Icons.directions_run_outlined),
+            selectedIcon: Icon(Icons.directions_run_rounded),
+            label: 'งานวิ่ง',
           ),
           NavigationDestination(
             icon: Icon(Icons.emoji_events_outlined),
